@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Tourist Guide — Kashf Eting Yashirin O'zbekistonni</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9963A;
+  --gold-light: #F0C97A;
+  --gold-pale: #FDF3E0;
+  --teal: #1A7A6E;
+  --teal-light: #2BA898;
+  --teal-pale: #E3F5F3;
+  --deep: #0D1B2A;
+  --ink: #1C2B3A;
+  --muted: #5A6B7A;
+  --light: #F7F4EF;
+  --white: #FFFFFF;
+  --border: rgba(201,150,58,0.2);
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--light); color:var(--ink); overflow-x:hidden; }
+h1,h2,h3,h4 { font-family:'Playfair Display',serif; }
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  background:rgba(13,27,42,0.95); backdrop-filter:blur(12px);
+  padding:0 2rem; height:64px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid rgba(201,150,58,0.3);
+}
+.nav-logo { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--gold); letter-spacing:0.5px; cursor:pointer; }
+.nav-logo span { color:var(--white); }
+.nav-links { display:flex; gap:0.25rem; align-items:center; }
+.nav-link {
+  padding:0.4rem 0.9rem; border-radius:6px; font-size:0.85rem; font-weight:500;
+  color:rgba(255,255,255,0.75); cursor:pointer; transition:all 0.2s; border:none; background:none;
+}
+.nav-link:hover,.nav-link.active { color:var(--gold); background:rgba(201,150,58,0.1); }
+.nav-lang {
+  padding:0.35rem 0.75rem; border-radius:6px; font-size:0.82rem;
+  background:rgba(201,150,58,0.15); color:var(--gold); cursor:pointer;
+  border:1px solid rgba(201,150,58,0.3); font-weight:500;
+}
+.lang-dropdown { position:relative; }
+.lang-menu {
+  display:none; position:absolute; top:calc(100% + 8px); right:0;
+  background:var(--deep); border:1px solid rgba(201,150,58,0.25); border-radius:var(--radius);
+  padding:0.5rem; min-width:220px; z-index:2000;
+  display:grid; grid-template-columns:1fr 1fr; gap:2px;
+}
+.lang-item {
+  padding:0.4rem 0.6rem; border-radius:6px; font-size:0.82rem; cursor:pointer;
+  color:rgba(255,255,255,0.8); display:flex; align-items:center; gap:0.4rem;
+  transition:background 0.15s;
+}
+.lang-item:hover { background:rgba(201,150,58,0.15); color:var(--gold); }
+.lang-item.sel { color:var(--gold); background:rgba(201,150,58,0.1); }
+#lang-panel { display:none; }
+#lang-panel.open { display:grid; }
+
+/* PAGES */
+.page { display:none; padding-top:64px; min-height:100vh; }
+.page.active { display:block; }
+
+/* ===== HOME ===== */
+.hero {
+  min-height:100vh; position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  background: linear-gradient(135deg, #0D1B2A 0%, #1C3A4A 40%, #0A2A20 100%);
+}
+.hero-bg {
+  position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1566139884-dce24e9d8cf5?w=1600&q=80') center/cover;
+  opacity:0.35; filter:saturate(0.8);
+}
+.hero-overlay { position:absolute; inset:0; background:linear-gradient(to bottom, rgba(13,27,42,0.6) 0%, rgba(13,27,42,0.3) 50%, rgba(13,27,42,0.85) 100%); }
+.hero-content { position:relative; z-index:2; text-align:center; max-width:900px; padding:2rem; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  background:rgba(201,150,58,0.15); border:1px solid rgba(201,150,58,0.4);
+  color:var(--gold-light); padding:0.4rem 1rem; border-radius:50px;
+  font-size:0.82rem; letter-spacing:1px; text-transform:uppercase; margin-bottom:1.5rem;
+}
+.hero h1 {
+  font-size:clamp(2.5rem,6vw,5rem); color:var(--white); line-height:1.1;
+  margin-bottom:0.5rem; font-weight:700;
+}
+.hero h1 em { color:var(--gold-light); font-style:italic; }
+.hero-sub { font-size:1.15rem; color:rgba(255,255,255,0.75); margin-bottom:2.5rem; font-weight:300; }
+.search-box {
+  background:rgba(255,255,255,0.97); border-radius:var(--radius-lg); padding:1.25rem 1.5rem;
+  display:flex; gap:0.75rem; align-items:center; max-width:720px; margin:0 auto 1.5rem;
+  box-shadow:0 20px 60px rgba(0,0,0,0.4);
+}
+.search-select {
+  flex:1; padding:0.7rem 1rem; border:1.5px solid #E5E0D8; border-radius:8px;
+  font-size:0.9rem; font-family:'DM Sans',sans-serif; color:var(--ink);
+  background:var(--light); appearance:none; cursor:pointer; font-weight:500;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235A6B7A'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 0.75rem center;
+  padding-right:2rem;
+}
+.search-btn {
+  padding:0.75rem 1.75rem; background:var(--gold); color:var(--deep); border:none;
+  border-radius:8px; font-weight:600; font-size:0.9rem; cursor:pointer; white-space:nowrap;
+  transition:all 0.2s; font-family:'DM Sans',sans-serif;
+}
+.search-btn:hover { background:var(--gold-light); transform:translateY(-1px); }
+.hero-apps { display:flex; gap:0.75rem; justify-content:center; margin-top:0.5rem; }
+.app-btn {
+  display:flex; align-items:center; gap:0.6rem; padding:0.6rem 1.2rem;
+  background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.25);
+  border-radius:8px; color:var(--white); font-size:0.82rem; cursor:pointer;
+  transition:all 0.2s;
+}
+.app-btn:hover { background:rgba(255,255,255,0.18); }
+.app-btn svg { width:18px; height:18px; }
+.scroll-hint { position:absolute; bottom:2rem; left:50%; transform:translateX(-50%); color:rgba(255,255,255,0.5); font-size:0.78rem; text-align:center; }
+.scroll-dot { width:6px; height:6px; background:var(--gold); border-radius:50%; margin:0.4rem auto 0; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scaleX(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+/* WHY US */
+.section { padding:5rem 2rem; }
+.section-inner { max-width:1100px; margin:0 auto; }
+.section-label { color:var(--gold); font-size:0.78rem; text-transform:uppercase; letter-spacing:2px; font-weight:600; margin-bottom:0.75rem; }
+.section-title { font-size:clamp(1.8rem,3.5vw,2.8rem); color:var(--ink); line-height:1.2; margin-bottom:1rem; }
+.section-sub { color:var(--muted); font-size:1rem; max-width:540px; line-height:1.7; margin-bottom:3rem; }
+
+.why-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; }
+.why-card {
+  background:var(--white); border-radius:var(--radius-lg); padding:2rem;
+  border:1px solid var(--border); transition:all 0.3s;
+}
+.why-card:hover { transform:translateY(-4px); box-shadow:0 12px 40px rgba(201,150,58,0.1); }
+.why-icon { width:48px; height:48px; background:var(--gold-pale); border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:1.25rem; font-size:1.5rem; }
+.why-card h3 { font-size:1.1rem; margin-bottom:0.6rem; font-family:'DM Sans',sans-serif; font-weight:600; }
+.why-card p { font-size:0.88rem; color:var(--muted); line-height:1.7; }
+
+/* REGIONS STRIP */
+.regions-section { background:var(--deep); padding:4rem 2rem; }
+.regions-scroll { display:flex; gap:1rem; overflow-x:auto; padding:1rem 0; scrollbar-width:none; max-width:1100px; margin:0 auto; }
+.regions-scroll::-webkit-scrollbar { display:none; }
+.region-chip {
+  flex-shrink:0; background:rgba(255,255,255,0.06); border:1px solid rgba(201,150,58,0.2);
+  border-radius:50px; padding:0.6rem 1.4rem; color:rgba(255,255,255,0.8); font-size:0.88rem;
+  cursor:pointer; transition:all 0.2s; white-space:nowrap; font-weight:500;
+}
+.region-chip:hover,.region-chip.active { background:rgba(201,150,58,0.2); color:var(--gold-light); border-color:rgba(201,150,58,0.5); }
+
+/* STATS */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin-bottom:3rem; }
+@media(max-width:700px){.stats-row{grid-template-columns:repeat(2,1fr);}}
+.stat-card { background:var(--white); border-radius:var(--radius); padding:1.75rem; text-align:center; border:1px solid var(--border); }
+.stat-num { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:700; color:var(--gold); }
+.stat-label { font-size:0.82rem; color:var(--muted); margin-top:0.3rem; font-weight:500; }
+
+/* ===== PLACES PAGE ===== */
+.places-hero {
+  background:linear-gradient(135deg,var(--deep),#1A3A50);
+  padding:6rem 2rem 3rem; color:var(--white); text-align:center;
+}
+.places-hero h1 { font-size:2.5rem; margin-bottom:0.75rem; }
+.places-hero p { color:rgba(255,255,255,0.7); font-size:1rem; }
+
+.map-container { position:relative; background:var(--white); margin:0; overflow:hidden; }
+.map-visual {
+  width:100%; height:480px; background:linear-gradient(145deg,#e8f4e8,#d4e8d4);
+  position:relative; display:flex; align-items:center; justify-content:center;
+  font-size:0.9rem; color:var(--muted); overflow:hidden;
+}
+.map-bg-svg { position:absolute; inset:0; width:100%; height:100%; }
+.map-pin {
+  position:absolute; cursor:pointer; transition:all 0.2s; z-index:2;
+}
+.map-pin:hover .pin-bubble { transform:scale(1.1); }
+.pin-dot { width:14px; height:14px; background:var(--gold); border-radius:50%; border:2.5px solid var(--white); box-shadow:0 2px 8px rgba(0,0,0,0.3); }
+.pin-bubble {
+  background:var(--deep); color:var(--white); padding:0.3rem 0.7rem; border-radius:20px;
+  font-size:0.72rem; font-weight:600; white-space:nowrap; margin-bottom:4px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.25); transition:all 0.2s; border:1px solid rgba(201,150,58,0.3);
+}
+.map-overlay {
+  position:absolute; bottom:1rem; right:1rem; background:var(--white);
+  border-radius:var(--radius); padding:0.75rem 1rem; font-size:0.78rem;
+  box-shadow:0 4px 20px rgba(0,0,0,0.12); border:1px solid var(--border); min-width:180px; z-index:3;
+}
+.yandex-badge {
+  display:flex; align-items:center; gap:0.4rem; color:var(--teal); font-weight:600; font-size:0.8rem;
+}
+.yandex-dot { width:8px; height:8px; background:#FC3F1D; border-radius:50%; animation:blink 1.5s infinite; }
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.catalog-filters {
+  background:var(--white); padding:1.5rem 2rem;
+  border-bottom:1px solid #EEE9E0; display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;
+}
+.filter-btn {
+  padding:0.45rem 1rem; border-radius:50px; font-size:0.82rem; font-weight:500;
+  border:1.5px solid #DDD8CE; background:none; cursor:pointer; transition:all 0.2s;
+  color:var(--ink); font-family:'DM Sans',sans-serif;
+}
+.filter-btn.active,.filter-btn:hover { background:var(--gold); border-color:var(--gold); color:var(--deep); }
+
+.places-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.5rem; padding:2.5rem 2rem; max-width:1300px; margin:0 auto; }
+.place-card {
+  background:var(--white); border-radius:var(--radius-lg); overflow:hidden;
+  border:1px solid var(--border); transition:all 0.3s; cursor:pointer;
+}
+.place-card:hover { transform:translateY(-5px); box-shadow:0 16px 48px rgba(0,0,0,0.1); }
+.place-img {
+  height:200px; background:linear-gradient(135deg,#2A4A3A,#1A3A5A);
+  position:relative; overflow:hidden; display:flex; align-items:flex-end;
+}
+.place-img-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.8; }
+.place-tag {
+  position:absolute; top:0.75rem; left:0.75rem; background:var(--gold);
+  color:var(--deep); font-size:0.7rem; font-weight:700; padding:0.25rem 0.6rem;
+  border-radius:4px; text-transform:uppercase; letter-spacing:0.5px;
+}
+.place-verified {
+  position:absolute; top:0.75rem; right:0.75rem; background:var(--teal);
+  color:var(--white); font-size:0.7rem; font-weight:600; padding:0.25rem 0.6rem;
+  border-radius:4px; display:flex; align-items:center; gap:0.3rem;
+}
+.place-price {
+  position:absolute; bottom:0.75rem; right:0.75rem; background:rgba(13,27,42,0.85);
+  color:var(--gold-light); font-size:0.82rem; font-weight:600; padding:0.3rem 0.7rem;
+  border-radius:6px; backdrop-filter:blur(4px);
+}
+.place-body { padding:1.25rem; }
+.place-body h3 { font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:600; margin-bottom:0.35rem; }
+.place-meta { display:flex; align-items:center; gap:0.5rem; font-size:0.78rem; color:var(--muted); margin-bottom:0.75rem; }
+.place-district { color:var(--teal); font-weight:500; }
+.place-info { display:flex; justify-content:space-between; align-items:center; padding-top:0.75rem; border-top:1px solid #F0EBE2; }
+.place-time { font-size:0.78rem; color:var(--muted); }
+.place-nav-btn {
+  font-size:0.78rem; font-weight:600; color:var(--teal); cursor:pointer; background:var(--teal-pale);
+  padding:0.3rem 0.75rem; border-radius:6px; border:none; font-family:'DM Sans',sans-serif;
+  transition:all 0.2s;
+}
+.place-nav-btn:hover { background:var(--teal); color:var(--white); }
+
+/* ===== GUIDES PAGE ===== */
+.guides-header { background:var(--deep); padding:6rem 2rem 3rem; color:var(--white); }
+.guides-header h1 { font-size:2.4rem; margin-bottom:0.75rem; }
+.guides-header p { color:rgba(255,255,255,0.65); }
+.guides-filters-bar { background:var(--white); padding:1.25rem 2rem; border-bottom:1px solid #EEE; display:flex; gap:1rem; flex-wrap:wrap; align-items:center; }
+.guides-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:1.5rem; padding:2.5rem 2rem; max-width:1200px; margin:0 auto; }
+.guide-card {
+  background:var(--white); border-radius:var(--radius-lg); padding:1.5rem;
+  border:1px solid var(--border); transition:all 0.3s;
+}
+.guide-card:hover { box-shadow:0 12px 36px rgba(0,0,0,0.08); transform:translateY(-3px); }
+.guide-top { display:flex; gap:1rem; align-items:flex-start; margin-bottom:1rem; }
+.guide-avatar {
+  width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,var(--teal),var(--gold));
+  display:flex; align-items:center; justify-content:center; font-size:1.4rem;
+  font-weight:700; color:var(--white); flex-shrink:0; font-family:'Playfair Display',serif;
+}
+.guide-name { font-weight:600; font-size:1rem; margin-bottom:0.2rem; }
+.guide-location { font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.3rem; }
+.guide-exp { font-size:0.78rem; color:var(--teal); font-weight:600; margin-top:0.2rem; }
+.stars { color:var(--gold); font-size:0.85rem; }
+.guide-langs { display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:1rem; }
+.lang-tag {
+  font-size:0.7rem; padding:0.2rem 0.5rem; border-radius:4px;
+  background:var(--teal-pale); color:var(--teal); font-weight:600; border:1px solid rgba(26,122,110,0.2);
+}
+.guide-spec { font-size:0.8rem; color:var(--muted); line-height:1.6; margin-bottom:1rem; border-left:2px solid var(--gold); padding-left:0.75rem; }
+.guide-price-row { display:flex; justify-content:space-between; align-items:center; padding-top:1rem; border-top:1px solid #F0EBE2; }
+.guide-rate { font-size:1.1rem; font-weight:700; color:var(--gold); }
+.guide-rate span { font-size:0.75rem; color:var(--muted); font-weight:400; }
+.contact-btn {
+  padding:0.5rem 1rem; background:var(--teal); color:var(--white);
+  border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer; border:none;
+  font-family:'DM Sans',sans-serif; transition:all 0.2s;
+}
+.contact-btn:hover { background:var(--teal-light); }
+.guide-photos { display:flex; gap:0.4rem; margin-top:0.75rem; }
+.guide-photo {
+  width:50px; height:50px; border-radius:6px; background:linear-gradient(135deg,#C9963A,#1A7A6E);
+  font-size:0.6rem; display:flex; align-items:center; justify-content:center; color:white;
+}
+.no-overpricing {
+  display:inline-flex; align-items:center; gap:0.3rem; font-size:0.7rem; font-weight:600;
+  color:var(--teal); background:var(--teal-pale); padding:0.2rem 0.6rem; border-radius:4px; margin-top:0.5rem;
+}
+
+/* ===== BUDGET CALCULATOR ===== */
+.calc-page { background:var(--light); }
+.calc-header { background:linear-gradient(135deg,#1A3A30,var(--deep)); padding:6rem 2rem 3rem; color:var(--white); }
+.calc-header h1 { font-size:2.4rem; margin-bottom:0.5rem; }
+.calc-body { max-width:900px; margin:0 auto; padding:3rem 2rem; }
+.calc-card { background:var(--white); border-radius:var(--radius-lg); padding:2rem; border:1px solid var(--border); margin-bottom:1.5rem; }
+.calc-card h3 { font-family:'DM Sans',sans-serif; font-weight:600; font-size:1rem; margin-bottom:1.25rem; color:var(--ink); }
+.calc-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
+@media(max-width:600px){.calc-row{grid-template-columns:1fr;}}
+.calc-field label { display:block; font-size:0.78rem; font-weight:600; color:var(--muted); margin-bottom:0.4rem; text-transform:uppercase; letter-spacing:0.5px; }
+.calc-field select, .calc-field input {
+  width:100%; padding:0.75rem 1rem; border:1.5px solid #E5E0D8; border-radius:8px;
+  font-size:0.9rem; font-family:'DM Sans',sans-serif; color:var(--ink); background:var(--light);
+  appearance:none;
+}
+.calc-field select:focus,.calc-field input:focus { outline:none; border-color:var(--gold); }
+.calc-slider { width:100%; margin:0.5rem 0; accent-color:var(--gold); }
+.calc-result {
+  background:linear-gradient(135deg,var(--deep),#1A3A4A); border-radius:var(--radius-lg); padding:2rem;
+  color:var(--white); text-align:center; margin-top:1.5rem;
+}
+.result-amount { font-family:'Playfair Display',serif; font-size:3rem; color:var(--gold-light); margin:0.5rem 0; }
+.result-breakdown { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.5rem; }
+.result-item { background:rgba(255,255,255,0.08); border-radius:var(--radius); padding:1rem; }
+.result-item-num { font-size:1.2rem; font-weight:700; color:var(--gold-light); }
+.result-item-label { font-size:0.75rem; color:rgba(255,255,255,0.6); margin-top:0.2rem; }
+.calc-btn {
+  width:100%; padding:1rem; background:var(--gold); color:var(--deep); border:none;
+  border-radius:var(--radius); font-size:1rem; font-weight:700; cursor:pointer;
+  font-family:'DM Sans',sans-serif; transition:all 0.2s; margin-top:1rem;
+}
+.calc-btn:hover { background:var(--gold-light); }
+
+/* ===== ABOUT PAGE ===== */
+.about-hero { background:linear-gradient(135deg,#0A2A20,var(--deep)); padding:6rem 2rem 4rem; color:var(--white); text-align:center; }
+.about-hero h1 { font-size:2.8rem; margin-bottom:1rem; }
+.about-body { max-width:1000px; margin:0 auto; padding:4rem 2rem; }
+.team-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1.5rem; }
+.team-card { background:var(--white); border-radius:var(--radius-lg); padding:2rem; text-align:center; border:1px solid var(--border); }
+.team-avatar { width:80px; height:80px; border-radius:50%; margin:0 auto 1rem; display:flex; align-items:center; justify-content:center; font-size:2rem; font-family:'Playfair Display',serif; color:var(--white); font-weight:700; }
+.team-name { font-weight:700; font-size:1.05rem; margin-bottom:0.25rem; }
+.team-role { font-size:0.82rem; color:var(--teal); font-weight:600; margin-bottom:0.5rem; }
+.team-phone { font-size:0.85rem; color:var(--muted); display:flex; align-items:center; justify-content:center; gap:0.4rem; }
+.team-phone a { color:var(--teal); text-decoration:none; font-weight:600; }
+.office-card { background:var(--deep); color:var(--white); border-radius:var(--radius-lg); padding:2rem; text-align:center; margin-top:2rem; }
+.office-card h3 { color:var(--gold-light); margin-bottom:0.75rem; }
+.office-card p { color:rgba(255,255,255,0.7); font-size:0.9rem; line-height:1.7; }
+
+/* ===== CONTACT PAGE ===== */
+.contact-page { background:var(--light); }
+.contact-header { background:var(--deep); padding:6rem 2rem 3rem; color:var(--white); }
+.contact-header h1 { font-size:2.4rem; }
+.contact-body { max-width:900px; margin:0 auto; padding:3rem 2rem; display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+@media(max-width:700px){.contact-body{grid-template-columns:1fr;}}
+.contact-form-card,.contact-info-card { background:var(--white); border-radius:var(--radius-lg); padding:2rem; border:1px solid var(--border); }
+.form-field { margin-bottom:1.25rem; }
+.form-field label { display:block; font-size:0.78rem; font-weight:600; color:var(--muted); margin-bottom:0.4rem; text-transform:uppercase; letter-spacing:0.5px; }
+.form-field input,.form-field textarea,.form-field select {
+  width:100%; padding:0.75rem 1rem; border:1.5px solid #E5E0D8; border-radius:8px;
+  font-size:0.9rem; font-family:'DM Sans',sans-serif; color:var(--ink); background:var(--light);
+}
+.form-field textarea { height:120px; resize:vertical; }
+.form-field input:focus,.form-field textarea:focus { outline:none; border-color:var(--gold); }
+.submit-btn {
+  width:100%; padding:0.9rem; background:var(--gold); color:var(--deep); border:none;
+  border-radius:8px; font-size:0.95rem; font-weight:700; cursor:pointer;
+  font-family:'DM Sans',sans-serif; transition:all 0.2s;
+}
+.submit-btn:hover { background:var(--gold-light); }
+.info-item { display:flex; gap:0.75rem; align-items:flex-start; margin-bottom:1.25rem; padding-bottom:1.25rem; border-bottom:1px solid #F0EBE2; }
+.info-icon { width:36px; height:36px; background:var(--gold-pale); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+.info-label { font-size:0.75rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+.info-value { font-size:0.88rem; color:var(--ink); font-weight:500; }
+.email-note { font-size:0.75rem; color:var(--teal); margin-top:0.2rem; }
+
+/* ===== FOOTER ===== */
+footer {
+  background:var(--deep); color:rgba(255,255,255,0.6); padding:3rem 2rem 1.5rem;
+}
+.footer-inner { max-width:1100px; margin:0 auto; }
+.footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:2rem; margin-bottom:2rem; }
+@media(max-width:800px){.footer-top{grid-template-columns:1fr 1fr;}}
+.footer-brand p { font-size:0.85rem; line-height:1.7; margin-top:0.75rem; color:rgba(255,255,255,0.5); max-width:280px; }
+.footer-col h4 { color:var(--gold-light); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; font-family:'DM Sans',sans-serif; font-weight:700; margin-bottom:1rem; }
+.footer-link { display:block; font-size:0.83rem; color:rgba(255,255,255,0.55); margin-bottom:0.4rem; cursor:pointer; transition:color 0.2s; }
+.footer-link:hover { color:var(--gold-light); }
+.footer-bottom { border-top:1px solid rgba(201,150,58,0.15); padding-top:1.25rem; display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; }
+.footer-social { display:flex; gap:0.75rem; }
+.social-dot { width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.07); border:1px solid rgba(201,150,58,0.2); display:flex; align-items:center; justify-content:center; font-size:0.7rem; cursor:pointer; transition:all 0.2s; }
+.social-dot:hover { background:rgba(201,150,58,0.2); color:var(--gold-light); }
+.toast { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(100px); background:var(--deep); color:var(--white); padding:0.75rem 1.5rem; border-radius:50px; font-size:0.85rem; border:1px solid rgba(201,150,58,0.3); transition:transform 0.4s; z-index:9999; font-weight:500; white-space:nowrap; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* MODAL */
+.modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:5000; display:none; align-items:center; justify-content:center; }
+.modal-backdrop.open { display:flex; }
+.modal { background:var(--white); border-radius:var(--radius-lg); padding:2rem; max-width:500px; width:90%; max-height:85vh; overflow-y:auto; position:relative; }
+.modal-close { position:absolute; top:1rem; right:1rem; background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--muted); }
+.modal h2 { font-size:1.4rem; margin-bottom:0.5rem; }
+.modal-meta { color:var(--muted); font-size:0.85rem; margin-bottom:1.25rem; }
+.modal-section { margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid #F0EBE2; }
+.modal-section h4 { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); font-weight:700; margin-bottom:0.5rem; font-family:'DM Sans',sans-serif; }
+.modal-section p,.modal-section a { font-size:0.9rem; color:var(--ink); line-height:1.6; text-decoration:none; }
+.modal-section a { color:var(--teal); font-weight:600; }
+.transport-opts { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.5rem; }
+.transport-opt { background:var(--teal-pale); border-radius:8px; padding:0.75rem; font-size:0.82rem; text-align:center; }
+.transport-opt strong { display:block; color:var(--teal); font-weight:600; }
+.transport-opt span { color:var(--muted); font-size:0.75rem; }
+
+/* Animations */
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.page.active .hero-content { animation:fadeUp 0.8s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Smart<span>Tourist</span></div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home')" id="nav-home">🏠 Bosh sahifa</button>
+    <button class="nav-link" onclick="showPage('places')" id="nav-places">🗺️ Joylar</button>
+    <button class="nav-link" onclick="showPage('guides')" id="nav-guides">👤 Gidlar</button>
+    <button class="nav-link" onclick="showPage('budget')" id="nav-budget">💰 Budjet</button>
+    <button class="nav-link" onclick="showPage('about')" id="nav-about">ℹ️ Biz haqimizda</button>
+    <button class="nav-link" onclick="showPage('contact')" id="nav-contact">📞 Aloqa</button>
+    <div class="lang-dropdown" style="position:relative;">
+      <button class="nav-lang" onclick="toggleLang()" id="lang-btn">🌐 UZ ▾</button>
+      <div id="lang-panel" class="lang-menu">
+        <div class="lang-item sel" onclick="setLang('uz','UZ')">🇺🇿 O'zbek</div>
+        <div class="lang-item" onclick="setLang('ru','RU')">🇷🇺 Русский</div>
+        <div class="lang-item" onclick="setLang('en','EN')">🇬🇧 English</div>
+        <div class="lang-item" onclick="setLang('zh','ZH')">🇨🇳 中文</div>
+        <div class="lang-item" onclick="setLang('fr','FR')">🇫🇷 Français</div>
+        <div class="lang-item" onclick="setLang('es','ES')">🇪🇸 Español</div>
+        <div class="lang-item" onclick="setLang('de','DE')">🇩🇪 Deutsch</div>
+        <div class="lang-item" onclick="setLang('ar','AR')">🇸🇦 العربية</div>
+        <div class="lang-item" onclick="setLang('kk','KK')">🇰🇿 Қазақ</div>
+        <div class="lang-item" onclick="setLang('ky','KY')">🇰🇬 Кыргыз</div>
+        <div class="lang-item" onclick="setLang('tg','TG')">🇹🇯 Тоҷик</div>
+        <div class="lang-item" onclick="setLang('hi','HI')">🇮🇳 हिन्दी</div>
+        <div class="lang-item" onclick="setLang('ja','JA')">🇯🇵 日本語</div>
+        <div class="lang-item" onclick="setLang('ko','KO')">🇰🇷 한국어</div>
+        <div class="lang-item" onclick="setLang('tr','TR')">🇹🇷 Türkçe</div>
+        <div class="lang-item" onclick="setLang('pt','PT')">🇧🇷 Português</div>
+        <div class="lang-item" onclick="setLang('it','IT')">🇮🇹 Italiano</div>
+        <div class="lang-item" onclick="setLang('pl','PL')">🇵🇱 Polski</div>
+        <div class="lang-item" onclick="setLang('cs','CS')">🇨🇿 Čeština</div>
+        <div class="lang-item" onclick="setLang('fa','FA')">🇮🇷 فارسی</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">⭐ O'zbekiston №1 Smart Turizm Platformasi</div>
+      <h1>Kashf Eting<br><em>Yashirin O'zbekistonni</em></h1>
+      <p class="hero-sub">Viloyatdan tumangacha — har bir yashirin g'or, sharshara va tarixiy obidani toping</p>
+      <div class="search-box">
+        <select class="search-select" id="sel-region" onchange="updateDistricts()">
+          <option value="">📍 Viloyatni tanlang</option>
+          <option value="samarkand">Samarqand viloyati</option>
+          <option value="bukhara">Buxoro viloyati</option>
+          <option value="tashkent">Toshkent viloyati</option>
+          <option value="fergana">Farg'ona viloyati</option>
+          <option value="namangan">Namangan viloyati</option>
+          <option value="andijan">Andijon viloyati</option>
+          <option value="kashkadarya">Qashqadaryo viloyati</option>
+          <option value="surkhandarya">Surxondaryo viloyati</option>
+          <option value="navoiy">Navoiy viloyati</option>
+          <option value="jizzakh">Jizzax viloyati</option>
+          <option value="syrdarya">Sirdaryo viloyati</option>
+          <option value="khorezm">Xorazm viloyati</option>
+          <option value="nukus">Qoraqalpog'iston</option>
+          <option value="qashqadaryo">Qashqadaryo viloyati</option>
+        </select>
+        <select class="search-select" id="sel-district">
+          <option value="">🏘️ Tumanni tanlang</option>
+        </select>
+        <select class="search-select">
+          <option value="">🏛️ Kategoriya</option>
+          <option>Tarixiy obidalar</option>
+          <option>Tabiat joylari</option>
+          <option>Milliy oshxonalar</option>
+          <option>Mehmonxonalar</option>
+          <option>Yashirin g'orlar</option>
+          <option>Sharsharalar</option>
+        </select>
+        <button class="search-btn" onclick="doSearch()">🔍 Izlash</button>
+      </div>
+      <div class="hero-apps">
+        <button class="app-btn" onclick="showToast('App Store — Tez orada!')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          App Store
+        </button>
+        <button class="app-btn" onclick="showToast('Google Play — Tez orada!')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.35.2.76.22 1.14.08l11.56-6.68-2.6-2.6-10.1 9.2zm-1.4-20.4c-.08.27-.13.56-.13.87v19.54c0 .31.05.6.13.87l10.14-9.23L1.78 3.36zM21.5 9.85l-2.37-1.37L16.21 11l2.92 2.92 2.38-1.37c.68-.4.68-1.3-.01-1.7zM4.32.16C3.94.02 3.53.04 3.18.24L13.3 10.33l2.6-2.6L4.32.16z"/></svg>
+          Google Play
+        </button>
+      </div>
+    </div>
+    <div class="scroll-hint">Pastga aylantiring<div class="scroll-dot"></div></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="section" style="background:var(--white); padding:4rem 2rem;">
+    <div class="section-inner">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">14</div><div class="stat-label">Viloyat qamrab olingan</div></div>
+        <div class="stat-card"><div class="stat-num">2,400+</div><div class="stat-label">Tasdiqlangan joy</div></div>
+        <div class="stat-card"><div class="stat-num">180+</div><div class="stat-label">Mahalliy gidlar</div></div>
+        <div class="stat-card"><div class="stat-num">20</div><div class="stat-label">Til qo'llab-quvvatlash</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section class="section">
+    <div class="section-inner">
+      <div class="section-label">Nega Biz?</div>
+      <h2 class="section-title">Boshqa platformalardan<br>tubdan farqimiz</h2>
+      <p class="section-sub">Google Maps ko'rsatmaydigan joylar, shaffof narxlar va mahalliy bilim — barchasi bir joyda.</p>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon">🗺️</div>
+          <h3>Mikro-turizm katalogi</h3>
+          <p>Faqat Samarqand shahri emas — balki Oqdaryo tumani, Urgut, Ishtixon va boshqa har bir tumanlarning yashirin joylari.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🚕</div>
+          <h3>Yandex Go integratsiyasi</h3>
+          <p>Real vaqt taksi kuzatuvi va Google Maps xatoliklarini bartaraf etuvchi aniq yo'naltirilgan navigatsiya tizimi.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">💰</div>
+          <h3>Narx shaffofligi</h3>
+          <p>Har bir obida, transport va xizmat uchun aniq narxlar. Overpricing butunlay yo'q qilingan tizim.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🌤️</div>
+          <h3>Ob-havo kuzatuvi</h3>
+          <p>Har bir turist marshruti uchun maxsus ob-havo ma'lumotlari — tog' yo'llari, qo'riqxonalar va sho'r ko'llar.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">✅</div>
+          <h3>Tasdiqlangan mahalliy gidlar</h3>
+          <p>Shaxsiy ma'lumotlari, tajribasi, tillari va reytingi bilan — sertifikatlangan, ishonchli mahalliy mutaxassislar.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">📱</div>
+          <h3>QR-kodli navigatsiya</h3>
+          <p>500+ joylashuvda QR kodlari — skanerlang va darhol GPS yo'nalish, ma'lumot va fotosuratlarga ega bo'ling.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGIONS STRIP -->
+  <div class="regions-section">
+    <div class="section-inner">
+      <div style="color:rgba(255,255,255,0.5); font-size:0.78rem; text-transform:uppercase; letter-spacing:2px; margin-bottom:1.25rem; font-weight:600;">🌍 Barcha viloyatlar</div>
+      <div class="regions-scroll">
+        <div class="region-chip active" onclick="gotoRegion('samarkand')">📍 Samarqand</div>
+        <div class="region-chip" onclick="gotoRegion('bukhara')">📍 Buxoro</div>
+        <div class="region-chip" onclick="gotoRegion('tashkent')">📍 Toshkent</div>
+        <div class="region-chip" onclick="gotoRegion('fergana')">📍 Farg'ona</div>
+        <div class="region-chip" onclick="gotoRegion('namangan')">📍 Namangan</div>
+        <div class="region-chip" onclick="gotoRegion('andijan')">📍 Andijon</div>
+        <div class="region-chip" onclick="gotoRegion('navoiy')">📍 Navoiy</div>
+        <div class="region-chip" onclick="gotoRegion('kashkadarya')">📍 Qashqadaryo</div>
+        <div class="region-chip" onclick="gotoRegion('surkhandarya')">📍 Surxondaryo</div>
+        <div class="region-chip" onclick="gotoRegion('khorezm')">📍 Xorazm</div>
+        <div class="region-chip" onclick="gotoRegion('jizzakh')">📍 Jizzax</div>
+        <div class="region-chip" onclick="gotoRegion('syrdarya')">📍 Sirdaryo</div>
+        <div class="region-chip" onclick="gotoRegion('nukus')">📍 Qoraqalpog'iston</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER on home -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div style="font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--gold-light);">SmartTourist</div>
+          <p>O'zbekiston va Markaziy Osiyo bo'ylab aqlli, shaffof va autentik turizm tajribasi uchun birinchi platforma.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platforma</h4>
+          <span class="footer-link" onclick="showPage('places')">Joylar katalogi</span>
+          <span class="footer-link" onclick="showPage('guides')">Gidlar va haydovchilar</span>
+          <span class="footer-link" onclick="showPage('budget')">Budjet kalkulyator</span>
+        </div>
+        <div class="footer-col">
+          <h4>Kompaniya</h4>
+          <span class="footer-link" onclick="showPage('about')">Biz haqimizda</span>
+          <span class="footer-link" onclick="showPage('contact')">Aloqa</span>
+          <span class="footer-link" onclick="showToast('Tez orada...')">Press Kit</span>
+        </div>
+        <div class="footer-col">
+          <h4>Ofis</h4>
+          <p style="font-size:0.82rem; line-height:1.6; color:rgba(255,255,255,0.55);">📍 Samarqand shahar,<br>O'zbekiston<br><br>📞 +998 99 779 78 76<br>📞 +998 94 475 06 22</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 Smart Tourist Guide. Barcha huquqlar himoyalangan.</span>
+        <div class="footer-social">
+          <div class="social-dot" onclick="showToast('Telegram: @smarttouristuz')">TG</div>
+          <div class="social-dot" onclick="showToast('Instagram: @smarttouristuz')">IG</div>
+          <div class="social-dot" onclick="showToast('YouTube: Smart Tourist Guide')">YT</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== PLACES PAGE ===== -->
+<div class="page" id="page-places">
+  <div class="places-hero">
+    <h1>Joylar va Obidalar</h1>
+    <p>14 ta viloyat, 200+ tuman — hamma yashirin joylarga yo'l ochiq</p>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-container">
+    <div class="map-visual" id="map-area">
+      <svg class="map-bg-svg" viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg">
+        <rect width="1000" height="480" fill="#C8E6C9"/>
+        <!-- Uzbekistan rough shape -->
+        <path d="M150,120 L280,100 L380,80 L520,90 L650,75 L780,85 L860,110 L880,160 L900,220 L870,300 L820,360 L730,390 L620,400 L530,410 L430,420 L320,400 L230,380 L160,340 L130,270 L140,200 Z" fill="#A5D6A7" stroke="#81C784" stroke-width="2"/>
+        <!-- Mountain areas -->
+        <ellipse cx="760" cy="180" rx="80" ry="50" fill="#90CAF9" opacity="0.4"/>
+        <ellipse cx="850" cy="250" rx="60" ry="40" fill="#90CAF9" opacity="0.3"/>
+        <!-- Aral Sea -->
+        <ellipse cx="260" cy="150" rx="70" ry="45" fill="#64B5F6" opacity="0.6"/>
+        <text x="230" y="155" fill="#1565C0" font-size="11" font-weight="600">Orol dengi</text>
+        <!-- Amu Darya river -->
+        <path d="M200,200 Q300,220 400,240 Q500,250 580,270" stroke="#64B5F6" stroke-width="3" fill="none" opacity="0.7"/>
+        <!-- Syr Darya -->
+        <path d="M500,100 Q580,150 650,200 Q700,230 760,280" stroke="#64B5F6" stroke-width="2.5" fill="none" opacity="0.6"/>
+        <!-- Ferghana Valley -->
+        <ellipse cx="720" cy="220" rx="100" ry="55" fill="#A5D6A7" opacity="0.5" stroke="#81C784" stroke-width="1"/>
+        <text x="680" y="225" fill="#2E7D32" font-size="11" font-style="italic">Farg'ona vodiysi</text>
+        <!-- Roads -->
+        <path d="M450,200 L550,220 L650,200 L720,220" stroke="#FFE082" stroke-width="2" fill="none" opacity="0.8"/>
+        <path d="M350,280 L450,250 L550,260 L620,300" stroke="#FFE082" stroke-width="1.5" fill="none" opacity="0.6"/>
+      </svg>
+      <!-- City Pins -->
+      <div class="map-pin" style="top:42%;left:48%;" onclick="openPlaceModal('samarkand-city')">
+        <div class="pin-bubble">🏛️ Samarqand</div>
+        <div style="display:flex;justify-content:center;"><div class="pin-dot"></div></div>
+      </div>
+      <div class="map-pin" style="top:55%;left:33%;" onclick="openPlaceModal('bukhara-city')">
+        <div class="pin-bubble">🕌 Buxoro</div>
+        <div style="display:flex;justify-content:center;"><div class="pin-dot"></div></div>
+      </div>
+      <div class="map-pin" style="top:28%;left:62%;" onclick="openPlaceModal('tashkent-city')">
+        <div class="pin-bubble">🌆 Toshkent</div>
+        <div style="display:flex;justify-content:center;"><div class="pin-dot" style="background:#FC3F1D;"></div></div>
+      </div>
+      <div class="map-pin" style="top:38%;left:71%;" onclick="openPlaceModal('fergana-city')">
+        <div class="pin-bubble">🌿 Farg'ona</div>
+        <div style="display:flex;justify-content:center;"><div class="pin-dot"></div></div>
+      </div>
+      <div class="map-pin" style="top:65%;left:78%;" onclick="openPlaceModal('termez-city')">
+        <div class="pin-bubble">🏺 Termiz</div>
+        <div style="display:flex;justify-content:center;"><div class="pin-dot"></div></div>
+      </div>
+      <div class="map-pin" style="top:38%;left:25%;" onclick="openPlaceModal('khiva-city')">
+        <div class="pin-bubble">🏯 Xiva</div>
+        <div style="display:flex;justify-content:center;"><div class="pin-dot"></div></div>
+      </div>
+      <div class="map-pin" style="top:50%;left:56%;" onclick="openPlaceModal('shahrisabz-city')">
+        <div class="pin-bubble">⭐ Shahrisabz</div>
+        <div style="display:flex;justify-content:center;"><div class="pin-dot" style="background:var(--teal-light);"></div></div>
+      </div>
+      <div class="map-overlay">
+        <div class="yandex-badge"><div class="yandex-dot"></div> Yandex Go — Jonli</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:0.4rem;">Real-vaqt navigatsiya aktiv</div>
+        <div style="font-size:0.72rem; color:var(--teal); margin-top:0.3rem; font-weight:600;">📍 Pinni bosib batafsil ko'ring</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="catalog-filters">
+    <strong style="font-size:0.82rem; color:var(--muted); margin-right:0.25rem;">Kategoriya:</strong>
+    <button class="filter-btn active" onclick="filterPlaces('all',this)">Barchasi</button>
+    <button class="filter-btn" onclick="filterPlaces('history',this)">🏛️ Tarixiy obidalar</button>
+    <button class="filter-btn" onclick="filterPlaces('nature',this)">🌿 Tabiat</button>
+    <button class="filter-btn" onclick="filterPlaces('food',this)">🍽️ Oshxonalar</button>
+    <button class="filter-btn" onclick="filterPlaces('hotel',this)">🏨 Mehmonxonalar</button>
+    <button class="filter-btn" onclick="filterPlaces('hidden',this)">🔮 Yashirin joylar</button>
+  </div>
+
+  <!-- PLACES GRID -->
+  <div class="places-grid" id="places-grid">
+    <!-- Samarkand -->
+    <div class="place-card" data-cat="history" onclick="openPlaceModal('registan')">
+      <div class="place-img" style="background:linear-gradient(135deg,#1A2A4A,#2A3A6A);">
+        <div class="place-tag">Tarix</div>
+        <div class="place-verified">✅ Tasdiqlangan</div>
+        <div class="place-price">🎟 15,000 so'm</div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Registan%2C_Samarkand.jpg/640px-Registan%2C_Samarkand.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.7;">
+      </div>
+      <div class="place-body">
+        <h3>Registon majmuasi</h3>
+        <div class="place-meta"><span class="place-district">📍 Samarqand sh.</span> · ⭐ 4.9 (2,841 ta)</div>
+        <div class="place-info">
+          <span class="place-time">⏰ 8:00–20:00</span>
+          <button class="place-nav-btn">Yo'nalish →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card" data-cat="nature hidden" onclick="openPlaceModal('amir-timur-cave')">
+      <div class="place-img" style="background:linear-gradient(135deg,#1A3A2A,#2A5A3A);">
+        <div class="place-tag">Yashirin</div>
+        <div class="place-verified">✅ Tasdiqlangan</div>
+        <div class="place-price">🎟 Bepul</div>
+      </div>
+      <div class="place-body">
+        <h3>Urgut g'orlari (Omonqo'ton)</h3>
+        <div class="place-meta"><span class="place-district">📍 Urgut tumani, Samarqand</span> · ⭐ 4.7 (380 ta)</div>
+        <div class="place-info">
+          <span class="place-time">🌄 Kunduzi</span>
+          <button class="place-nav-btn">Yo'nalish →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card" data-cat="history" onclick="openPlaceModal('bukhara-ark')">
+      <div class="place-img" style="background:linear-gradient(135deg,#3A2A1A,#5A3A2A);">
+        <div class="place-tag">Tarix</div>
+        <div class="place-verified">✅ Tasdiqlangan</div>
+        <div class="place-price">🎟 10,000 so'm</div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Ark_fortress_Bukhara.jpg/640px-Ark_fortress_Bukhara.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.65;">
+      </div>
+      <div class="place-body">
+        <h3>Buxoro Ark qal'asi</h3>
+        <div class="place-meta"><span class="place-district">📍 Buxoro shahri</span> · ⭐ 4.8 (1,920 ta)</div>
+        <div class="place-info">
+          <span class="place-time">⏰ 9:00–18:00</span>
+          <button class="place-nav-btn">Yo'nalish →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card" data-cat="nature" onclick="openPlaceModal('chimgan')">
+      <div class="place-img" style="background:linear-gradient(135deg,#1A3A1A,#2A5A3A);">
+        <div class="place-tag">Tabiat</div>
+        <div class="place-verified">✅ Tasdiqlangan</div>
+        <div class="place-price">🎟 Bepul kirish</div>
+      </div>
+      <div class="place-body">
+        <h3>Chimgan tog' resort</h3>
+        <div class="place-meta"><span class="place-district">📍 Toshkent viloyati</span> · ⭐ 4.6 (3,100 ta)</div>
+        <div class="place-info">
+          <span class="place-time">🌄 Doimo ochiq</span>
+          <button class="place-nav-btn">Yo'nalish →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card" data-cat="food" onclick="openPlaceModal('osh-bazaar')">
+      <div class="place-img" style="background:linear-gradient(135deg,#3A1A1A,#5A2A1A);">
+        <div class="place-tag">Oshxona</div>
+        <div class="place-verified">✅ Tasdiqlangan</div>
+        <div class="place-price">💰 20-50k so'm</div>
+      </div>
+      <div class="place-body">
+        <h3>Samarqand plovxonasi (Eski shahar)</h3>
+        <div class="place-meta"><span class="place-district">📍 Samarqand eski shahri</span> · ⭐ 4.9 (5,200 ta)</div>
+        <div class="place-info">
+          <span class="place-time">⏰ 7:00–14:00</span>
+          <button class="place-nav-btn">Yo'nalish →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card" data-cat="history" onclick="openPlaceModal('khiva-ichan')">
+      <div class="place-img" style="background:linear-gradient(135deg,#2A1A3A,#3A2A5A);">
+        <div class="place-tag">UNESCO</div>
+        <div class="place-verified">✅ Tasdiqlangan</div>
+        <div class="place-price">🎟 20,000 so'm</div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Khiva_Ichan-Kala.jpg/640px-Khiva_Ichan-Kala.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.65;">
+      </div>
+      <div class="place-body">
+        <h3>Xiva Ichan-qal'a</h3>
+        <div class="place-meta"><span class="place-district">📍 Xiva sh., Xorazm</span> · ⭐ 4.95 (4,100 ta)</div>
+        <div class="place-info">
+          <span class="place-time">⏰ Doimo ochiq</span>
+          <button class="place-nav-btn">Yo'nalish →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card" data-cat="nature hidden" onclick="openPlaceModal('zahokiy-cascade')">
+      <div class="place-img" style="background:linear-gradient(135deg,#0A2A3A,#1A4A5A);">
+        <div class="place-tag">Sharshara</div>
+        <div class="place-price">🎟 Bepul</div>
+      </div>
+      <div class="place-body">
+        <h3>Zarafshon tog' sharsharalari</h3>
+        <div class="place-meta"><span class="place-district">📍 Ishtixon tumani, Samarqand</span> · ⭐ 4.5 (120 ta)</div>
+        <div class="place-info">
+          <span class="place-time">🌄 Bahor-Yoz</span>
+          <button class="place-nav-btn">Yo'nalish →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card" data-cat="hotel" onclick="openPlaceModal('samarkand-hotel')">
+      <div class="place-img" style="background:linear-gradient(135deg,#1A1A3A,#2A2A5A);">
+        <div class="place-tag">Mehmonxona</div>
+        <div class="place-verified">✅ Tekshirilgan</div>
+        <div class="place-price">💰 250-400k/kecha</div>
+      </div>
+      <div class="place-body">
+        <h3>Registon Boutique Hotel</h3>
+        <div class="place-meta"><span class="place-district">📍 Registon yaqini, Samarqand</span> · ⭐ 4.8 (640 ta)</div>
+        <div class="place-info">
+          <span class="place-time">📞 Bronlash mumkin</span>
+          <button class="place-nav-btn">Bronlash →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GUIDES PAGE ===== -->
+<div class="page" id="page-guides">
+  <div class="guides-header">
+    <h1>Mahalliy Gidlar va Haydovchilar</h1>
+    <p>Sertifikatlangan, tajribali va shaffof narxli mahalliy mutaxassislar — overpricing yo'q</p>
+  </div>
+  <div class="guides-filters-bar">
+    <span style="font-size:0.82rem;font-weight:600;color:var(--muted);">Til:</span>
+    <button class="filter-btn active" onclick="filterGuides('all',this)">Barchasi</button>
+    <button class="filter-btn" onclick="filterGuides('en',this)">Inglizcha</button>
+    <button class="filter-btn" onclick="filterGuides('fr',this)">Fransuzcha</button>
+    <button class="filter-btn" onclick="filterGuides('zh',this)">Xitoycha</button>
+    <button class="filter-btn" onclick="filterGuides('ar',this)">Arabcha</button>
+    <button class="filter-btn" onclick="filterGuides('de',this)">Nemischa</button>
+    <span style="font-size:0.82rem;font-weight:600;color:var(--muted);margin-left:1rem;">Saralash:</span>
+    <button class="filter-btn" onclick="showToast('Tajribali → Tajribasizga saralanmoqda...')">Tajribali ↓</button>
+    <button class="filter-btn" onclick="showToast('Narx bo\'yicha saralanmoqda...')">Arzon narx ↑</button>
+  </div>
+  <div class="guides-grid">
+    <div class="guide-card" data-langs="en fr ru">
+      <div class="guide-top">
+        <div class="guide-avatar">AK</div>
+        <div>
+          <div class="guide-name">Aziz Karimov</div>
+          <div class="guide-location">📍 Samarqand | <span class="stars">★★★★★</span> 4.9</div>
+          <div class="guide-exp">🏅 12 yil tajriba · 840+ sayohat</div>
+        </div>
+      </div>
+      <div class="guide-langs">
+        <span class="lang-tag">🇬🇧 Inglizcha</span>
+        <span class="lang-tag">🇫🇷 Fransuzcha</span>
+        <span class="lang-tag">🇷🇺 Ruscha</span>
+        <span class="lang-tag">🇺🇿 O'zbekcha</span>
+      </div>
+      <div class="guide-spec">"Samarqand, Shahrisabz va Zarafshon vodiysi bo'ylab ixtisoslashgan. Arxeologiya va me'morchilik tarixi bo'yicha yagona sertifikatli gid."</div>
+      <div class="guide-photos">
+        <div class="guide-photo" style="background:linear-gradient(135deg,#C9963A,#8B6914);">📸</div>
+        <div class="guide-photo" style="background:linear-gradient(135deg,#1A7A6E,#0D4A45);">🏛</div>
+        <div class="guide-photo" style="background:linear-gradient(135deg,#3A5A8A,#1A2A4A);">🌄</div>
+      </div>
+      <div class="no-overpricing">✅ Shaffof narx tizimi · Overpricing yo'q</div>
+      <div class="guide-price-row">
+        <div class="guide-rate">$45 <span>/ soat</span></div>
+        <button class="contact-btn" onclick="contactGuide('Aziz Karimov','+998901234567')">📱 Bog'lanish</button>
+      </div>
+    </div>
+
+    <div class="guide-card" data-langs="zh de en">
+      <div class="guide-top">
+        <div class="guide-avatar" style="background:linear-gradient(135deg,#1A7A6E,#C9963A);">MD</div>
+        <div>
+          <div class="guide-name">Malika Djuraeva</div>
+          <div class="guide-location">📍 Buxoro | <span class="stars">★★★★★</span> 4.8</div>
+          <div class="guide-exp">🏅 8 yil tajriba · 520+ sayohat</div>
+        </div>
+      </div>
+      <div class="guide-langs">
+        <span class="lang-tag">🇨🇳 Xitoycha</span>
+        <span class="lang-tag">🇩🇪 Nemischa</span>
+        <span class="lang-tag">🇬🇧 Inglizcha</span>
+        <span class="lang-tag">🇷🇺 Ruscha</span>
+      </div>
+      <div class="guide-spec">"Buxoro shahri, Chor-Minor, Kalon masjidi va Samaniylar maqbarasida ixtisoslashgan. Xitoylik va nemis turistlarni qabul qilishda tajribali."</div>
+      <div class="guide-photos">
+        <div class="guide-photo">🕌</div>
+        <div class="guide-photo" style="background:linear-gradient(135deg,#1A7A6E,#0D4A45);">🌙</div>
+        <div class="guide-photo" style="background:linear-gradient(135deg,#5A3A8A,#2A1A4A);">🏺</div>
+      </div>
+      <div class="no-overpricing">✅ Shaffof narx tizimi · Overpricing yo'q</div>
+      <div class="guide-price-row">
+        <div class="guide-rate">$38 <span>/ soat</span></div>
+        <button class="contact-btn" onclick="contactGuide('Malika Djuraeva','+998901234568')">📱 Bog'lanish</button>
+      </div>
+    </div>
+
+    <div class="guide-card" data-langs="ar en ru">
+      <div class="guide-top">
+        <div class="guide-avatar" style="background:linear-gradient(135deg,#8B4A14,#C9963A);">RU</div>
+        <div>
+          <div class="guide-name">Rustam Umarov</div>
+          <div class="guide-location">📍 Xiva | <span class="stars">★★★★☆</span> 4.7</div>
+          <div class="guide-exp">🏅 6 yil tajriba · 380+ sayohat</div>
+        </div>
+      </div>
+      <div class="guide-langs">
+        <span class="lang-tag">🇸🇦 Arabcha</span>
+        <span class="lang-tag">🇬🇧 Inglizcha</span>
+        <span class="lang-tag">🇷🇺 Ruscha</span>
+      </div>
+      <div class="guide-spec">"Xiva Ichan-qal'a, Qo'hna Urganch va Aral dengizi ekspeditsiyalarida ixtisoslashgan. Arab va Yaqin Sharq turistlari uchun maxsus dasturlar."</div>
+      <div class="no-overpricing">✅ Shaffof narx tizimi · Overpricing yo'q</div>
+      <div class="guide-price-row">
+        <div class="guide-rate">$35 <span>/ soat</span></div>
+        <button class="contact-btn" onclick="contactGuide('Rustam Umarov','+998901234569')">📱 Bog'lanish</button>
+      </div>
+    </div>
+
+    <div class="guide-card" data-langs="en ru">
+      <div class="guide-top">
+        <div class="guide-avatar" style="background:linear-gradient(135deg,#1A4A8A,#2A6AAA);">DN</div>
+        <div>
+          <div class="guide-name">Dilnoza Nazarova</div>
+          <div class="guide-location">📍 Toshkent | <span class="stars">★★★★★</span> 4.95</div>
+          <div class="guide-exp">🏅 5 yil tajriba · 290+ sayohat</div>
+        </div>
+      </div>
+      <div class="guide-langs">
+        <span class="lang-tag">🇬🇧 Inglizcha</span>
+        <span class="lang-tag">🇷🇺 Ruscha</span>
+        <span class="lang-tag">🇺🇿 O'zbekcha</span>
+      </div>
+      <div class="guide-spec">"Toshkent shahar, Chimgan tog'lari va Ohangaron vodiysida ixtisoslashgan. Yangi boshlovchilar uchun eng yaxshi tanlov — sabr-toqatli va tushuntiruvchi."</div>
+      <div class="no-overpricing">✅ Shaffof narx tizimi · Overpricing yo'q</div>
+      <div class="guide-price-row">
+        <div class="guide-rate">$30 <span>/ soat</span></div>
+        <button class="contact-btn" onclick="contactGuide('Dilnoza Nazarova','+998901234570')">📱 Bog'lanish</button>
+      </div>
+    </div>
+
+    <!-- Haydovchilar -->
+    <div class="guide-card" style="border-left:3px solid var(--teal);">
+      <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--teal);font-weight:700;margin-bottom:0.75rem;">🚗 Yandex Go Haydovchi</div>
+      <div class="guide-top">
+        <div class="guide-avatar" style="background:linear-gradient(135deg,#FC3F1D,#D42B12);">BT</div>
+        <div>
+          <div class="guide-name">Bobur Toshmatov</div>
+          <div class="guide-location">📍 Samarqand | <span class="stars">★★★★★</span> 4.92</div>
+          <div class="guide-exp">🚗 4 yil · 1,200+ sayohat · Yandex Pro</div>
+        </div>
+      </div>
+      <div class="guide-langs">
+        <span class="lang-tag">🇺🇿 O'zbek</span>
+        <span class="lang-tag">🇷🇺 Ruscha</span>
+        <span class="lang-tag">🇬🇧 Inglizcha</span>
+      </div>
+      <div class="guide-spec">"Samarqand, Buxoro, Shahrisabz marshrutlarida tajribali haydovchi. Toyota Camry 2022. Hamma viloyatlarga boradi."</div>
+      <div class="no-overpricing">✅ Yandex Go narxi · Overpricing yo'q · Metr asosida</div>
+      <div class="guide-price-row">
+        <div class="guide-rate">Metrli <span>/ Yandex</span></div>
+        <button class="contact-btn" style="background:#FC3F1D;" onclick="showToast('Yandex Go orqali buyurtma bering!')">🚕 Buyurtma</button>
+      </div>
+    </div>
+
+    <div class="guide-card" style="background:linear-gradient(135deg,var(--teal-pale),var(--white)); border:2px dashed rgba(26,122,110,0.3); display:flex; align-items:center; justify-content:center; min-height:250px; flex-direction:column; gap:1rem; text-align:center; cursor:pointer;" onclick="showToast('Gid ro\'yxatdan o\'tish sahifasi — Tez orada!')">
+      <div style="font-size:2.5rem;">➕</div>
+      <div style="font-weight:600; color:var(--teal);">Gid yoki Haydovchi sifatida<br>ro'yxatdan o'ting</div>
+      <div style="font-size:0.8rem; color:var(--muted);">O'z profilingizni yarating, rasm va video yuklang</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BUDGET PAGE ===== -->
+<div class="page calc-page" id="page-budget">
+  <div class="calc-header">
+    <h1>Budjet Kalkulyator</h1>
+    <p style="color:rgba(255,255,255,0.65);">O'z marshrutingizni rejalashtiring — aniq va shaffof narxlar bilan</p>
+  </div>
+  <div class="calc-body">
+    <div class="calc-card">
+      <h3>📍 Marshrut ma'lumotlari</h3>
+      <div class="calc-row">
+        <div class="calc-field">
+          <label>Viloyat</label>
+          <select id="c-region">
+            <option>Samarqand</option><option>Buxoro</option><option>Toshkent</option>
+            <option>Xiva (Xorazm)</option><option>Farg'ona</option><option>Namangan</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label>Kunlar soni</label>
+          <input type="range" class="calc-slider" id="days-slider" min="1" max="30" value="5" oninput="updateCalc()">
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);"><span>1 kun</span><strong id="days-val" style="color:var(--gold);">5 kun</strong><span>30 kun</span></div>
+        </div>
+      </div>
+      <div class="calc-row">
+        <div class="calc-field">
+          <label>Mehmonlar soni</label>
+          <input type="range" class="calc-slider" id="pax-slider" min="1" max="10" value="2" oninput="updateCalc()">
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);"><span>1 kishi</span><strong id="pax-val" style="color:var(--gold);">2 kishi</strong><span>10 kishi</span></div>
+        </div>
+        <div class="calc-field">
+          <label>Yashash turi</label>
+          <select id="c-hotel" onchange="updateCalc()">
+            <option value="50000">🛏 Hostel (50,000 so'm/kecha)</option>
+            <option value="150000" selected>🏨 3 yulduz (150,000 so'm/kecha)</option>
+            <option value="350000">🏩 Boutique Hotel (350,000 so'm/kecha)</option>
+            <option value="600000">⭐ 5 yulduz (600,000 so'm/kecha)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="calc-card">
+      <h3>🚌 Transport</h3>
+      <div class="calc-row">
+        <div class="calc-field">
+          <label>Transport turi</label>
+          <select id="c-transport" onchange="updateCalc()">
+            <option value="0">🚶 Piyoda (eng arzon)</option>
+            <option value="30000" selected>🚕 Yandex Go (kuniga 30,000 so'm)</option>
+            <option value="80000">🚌 Maxsus avtobus (kuniga 80,000 so'm)</option>
+            <option value="200000">🚗 Ijaraga avtomobil (kuniga 200,000 so'm)</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label>Gid xizmati</label>
+          <select id="c-guide" onchange="updateCalc()">
+            <option value="0">❌ Kerak emas</option>
+            <option value="100000">✅ Yarim kunlik (100,000 so'm)</option>
+            <option value="200000" selected>✅ Kunlik (200,000 so'm)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="calc-card">
+      <h3>🎟 Obidalar va Ovqat</h3>
+      <div class="calc-row">
+        <div class="calc-field">
+          <label>Obidalar kirish haqi (kuniga)</label>
+          <select id="c-entry" onchange="updateCalc()">
+            <option value="20000">🏛 Oz (1-2 obida, 20,000 so'm)</option>
+            <option value="60000" selected>🏛 O'rta (3-5 obida, 60,000 so'm)</option>
+            <option value="120000">🏛 Ko'p (6+ obida, 120,000 so'm)</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label>Ovqatlanish (kuniga/kishi)</label>
+          <select id="c-food" onchange="updateCalc()">
+            <option value="30000">🍽 Tejamli (30,000 so'm)</option>
+            <option value="70000" selected>🍽 O'rtacha (70,000 so'm)</option>
+            <option value="150000">🍽 Premium (150,000 so'm)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="calc-result">
+      <div style="font-size:0.85rem; color:rgba(255,255,255,0.6); text-transform:uppercase; letter-spacing:1px;">Taxminiy umumiy xarajat</div>
+      <div class="result-amount" id="total-sum">1,950,000 so'm</div>
+      <div style="font-size:0.85rem; color:rgba(255,255,255,0.5);" id="total-usd">≈ $175 USD</div>
+      <div class="result-breakdown">
+        <div class="result-item"><div class="result-item-num" id="r-hotel">750,000</div><div class="result-item-label">so'm — Yashash</div></div>
+        <div class="result-item"><div class="result-item-num" id="r-transport">150,000</div><div class="result-item-label">so'm — Transport</div></div>
+        <div class="result-item"><div class="result-item-num" id="r-other">650,000</div><div class="result-item-label">so'm — Boshqa</div></div>
+      </div>
+      <button class="calc-btn" style="margin-top:1.5rem;" onclick="showToast('📧 Reja email manzilingizga yuborildi!')">📋 Marshrutni saqlash</button>
+    </div>
+
+    <!-- Train/Flight prices -->
+    <div class="calc-card" style="margin-top:1.5rem;">
+      <h3>✈️ Poyezd va Samolyot Narxlari (Taxminiy)</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1rem;">
+        <div style="background:var(--teal-pale);border-radius:var(--radius);padding:1rem;border:1px solid rgba(26,122,110,0.2);">
+          <div style="font-size:0.75rem;text-transform:uppercase;font-weight:600;color:var(--teal);margin-bottom:0.5rem;">🚂 Poyezd</div>
+          <div style="font-size:0.85rem;font-weight:600;">Toshkent → Samarqand</div>
+          <div style="font-size:0.82rem;color:var(--muted);">Afrosiyob: ~70,000 so'm</div>
+          <div style="font-size:0.82rem;color:var(--muted);">Oddiy: ~25,000 so'm</div>
+        </div>
+        <div style="background:var(--teal-pale);border-radius:var(--radius);padding:1rem;border:1px solid rgba(26,122,110,0.2);">
+          <div style="font-size:0.75rem;text-transform:uppercase;font-weight:600;color:var(--teal);margin-bottom:0.5rem;">🚂 Poyezd</div>
+          <div style="font-size:0.85rem;font-weight:600;">Samarqand → Buxoro</div>
+          <div style="font-size:0.82rem;color:var(--muted);">Afrosiyob: ~60,000 so'm</div>
+          <div style="font-size:0.82rem;color:var(--muted);">Oddiy: ~22,000 so'm</div>
+        </div>
+        <div style="background:var(--gold-pale);border-radius:var(--radius);padding:1rem;border:1px solid rgba(201,150,58,0.2);">
+          <div style="font-size:0.75rem;text-transform:uppercase;font-weight:600;color:var(--gold);margin-bottom:0.5rem;">✈️ Samolyot</div>
+          <div style="font-size:0.85rem;font-weight:600;">Toshkent → Urgench</div>
+          <div style="font-size:0.82rem;color:var(--muted);">Uzbekistan Airways</div>
+          <div style="font-size:0.82rem;color:var(--muted);">~350,000–800,000 so'm</div>
+        </div>
+        <div style="background:var(--gold-pale);border-radius:var(--radius);padding:1rem;border:1px solid rgba(201,150,58,0.2);">
+          <div style="font-size:0.75rem;text-transform:uppercase;font-weight:600;color:var(--gold);margin-bottom:0.5rem;">🚌 Avtobus</div>
+          <div style="font-size:0.85rem;font-weight:600;">Shaharlararo avtobuslar</div>
+          <div style="font-size:0.82rem;color:var(--muted);">Har yo'nalish: 15–40k so'm</div>
+          <div style="font-size:0.82rem;color:var(--muted);">Kuniga 5–8 ta reys</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ABOUT PAGE ===== -->
+<div class="page" id="page-about">
+  <div class="about-hero">
+    <div class="hero-badge" style="margin-bottom:1.5rem;">🇺🇿 O'zbekiston — Markaziy Osiyo</div>
+    <h1>Biz Haqimizda</h1>
+    <p style="color:rgba(255,255,255,0.65); max-width:600px; margin:0 auto; font-size:1rem; line-height:1.7;">Smart Tourist Guide — O'zbekistonning 14 ta viloyatini qamrab oluvchi, sayyohlar va mahalliy xizmat ko'rsatuvchilarni bog'lovchi innovatsion platforma.</p>
+  </div>
+  <div class="about-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:3rem;">
+      <div>
+        <div class="section-label">Missiyamiz</div>
+        <h2 style="font-size:1.8rem;margin-bottom:1rem;line-height:1.3;">O'zbekistondagi turizm bozorini shaffof va adolatli qilish</h2>
+        <p style="color:var(--muted);line-height:1.8;font-size:0.95rem;">Sayyohlar ko'pincha ortiqcha to'laydilar, noto'g'ri yo'ldan ketadilar yoki muhim tarixiy joylarni o'tkazib yuboradilar. Biz bu muammolarni texnologiya orqali hal qilamiz — Google Maps ko'rsatmaydigan 2,400+ joy, shaffof narxlar va sertifikatlangan mahalliy gidlar bilan.</p>
+      </div>
+      <div style="background:var(--deep);border-radius:var(--radius-lg);padding:2rem;color:var(--white);">
+        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--gold-light);margin-bottom:1rem;font-weight:600;">Loyiha parametrlari</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div><div style="font-size:1.5rem;font-family:'Playfair Display',serif;color:var(--gold-light);">$161,370</div><div style="font-size:0.75rem;color:rgba(255,255,255,0.5);">Jami budjet</div></div>
+          <div><div style="font-size:1.5rem;font-family:'Playfair Display',serif;color:var(--gold-light);">6 oy</div><div style="font-size:0.75rem;color:rgba(255,255,255,0.5);">MVP ishlab chiqish</div></div>
+          <div><div style="font-size:1.5rem;font-family:'Playfair Display',serif;color:var(--gold-light);">2025</div><div style="font-size:0.75rem;color:rgba(255,255,255,0.5);">Ishga tushirish yili</div></div>
+          <div><div style="font-size:1.5rem;font-family:'Playfair Display',serif;color:var(--gold-light);">CA</div><div style="font-size:0.75rem;color:rgba(255,255,255,0.5);">Keyingi bosqich</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Jamoa</div>
+    <h2 style="font-size:1.8rem;margin-bottom:2rem;">Asosiy Jamoa A'zolari</h2>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--gold),#8B6914);">AS</div>
+        <div class="team-name">Azizbek Sultonov</div>
+        <div class="team-role">Loyiha Operatori · Asoschisi</div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6;">Smart Tourist Guide g'oyasini ilgari surgan va loyihani boshqarib kelayotgan asoschi. Turizm va biznes rivojlanish bo'yicha tajribali mutaxassis.</p>
+        <div class="team-phone">📞 <a href="tel:+998997797876">+998 99 779 78 76</a></div>
+        <div style="font-size:0.75rem;color:var(--teal);margin-top:0.3rem;">📧 azizbek@smarttourist.uz</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--teal),#0A4A40);">LS</div>
+        <div class="team-name">Lazizbek Sultonov</div>
+        <div class="team-role">IT Mutaxassisi · Texnik Rahbar</div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6;">Platforma arxitekturasi, mobil ilova ishlab chiqish va Yandex Go integratsiyasidan mas'ul bo'lgan bosh texnik mutaxassis.</p>
+        <div class="team-phone">📞 <a href="tel:+998944750622">+998 94 475 06 22</a></div>
+        <div style="font-size:0.75rem;color:var(--teal);margin-top:0.3rem;">📧 lazizbek@smarttourist.uz</div>
+      </div>
+    </div>
+
+    <div class="office-card">
+      <div style="font-size:2rem;margin-bottom:0.75rem;">🏛</div>
+      <h3>Bizning ofis manzili</h3>
+      <p>📍 <strong style="color:var(--gold-light);">Samarqand shahri</strong>, O'zbekiston Respublikasi<br><br>
+      Markaziy ofisimiz O'zbekistonning qadimiy va go'zal shahri — Samarqandda joylashgan.<br>
+      Tez orada: Toshkent, Buxoro va Farg'onada ham ofislar ochilishi rejalashtirilgan.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONTACT PAGE ===== -->
+<div class="page contact-page" id="page-contact">
+  <div class="contact-header">
+    <h1>Biz bilan bog'laning</h1>
+    <p style="color:rgba(255,255,255,0.6);">Savollaringiz, takliflaringiz yoki hamkorlik uchun murojaat qiling</p>
+  </div>
+  <div class="contact-body">
+    <div class="contact-form-card">
+      <h3 style="font-family:'DM Sans',sans-serif;font-weight:600;margin-bottom:1.5rem;">📩 So'rov yuborish</h3>
+      <div class="form-field">
+        <label>Ism Familiya</label>
+        <input type="text" id="f-name" placeholder="Ismingizni kiriting">
+      </div>
+      <div class="form-field">
+        <label>Email manzil</label>
+        <input type="email" id="f-email" placeholder="email@example.com">
+      </div>
+      <div class="form-field">
+        <label>Mavzu</label>
+        <select id="f-subject">
+          <option>Sayohat rejalashtirish</option>
+          <option>Gid so'rovi</option>
+          <option>Biznes hamkorlik</option>
+          <option>Texnik muammo</option>
+          <option>Boshqa</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Xabar</label>
+        <textarea id="f-message" placeholder="Xabaringizni yozing..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitForm()">📤 Yuborish</button>
+    </div>
+    <div class="contact-info-card">
+      <h3 style="font-family:'DM Sans',sans-serif;font-weight:600;margin-bottom:1.5rem;">📋 Aloqa ma'lumotlari</h3>
+      <div class="info-item">
+        <div class="info-icon">📍</div>
+        <div>
+          <div class="info-label">Manzil</div>
+          <div class="info-value">Samarqand shahar, O'zbekiston</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📞</div>
+        <div>
+          <div class="info-label">Operator (Azizbek Sultonov)</div>
+          <div class="info-value"><a href="tel:+998997797876" style="color:var(--teal);font-weight:600;">+998 99 779 78 76</a></div>
+          <div class="email-note">📧 azizbek@smarttourist.uz</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">💻</div>
+        <div>
+          <div class="info-label">IT Mutaxassis (Lazizbek Sultonov)</div>
+          <div class="info-value"><a href="tel:+998944750622" style="color:var(--teal);font-weight:600;">+998 94 475 06 22</a></div>
+          <div class="email-note">📧 lazizbek@smarttourist.uz</div>
+        </div>
+      </div>
+      <div class="info-item" style="border:none;">
+        <div class="info-icon">⏰</div>
+        <div>
+          <div class="info-label">Ish vaqti</div>
+          <div class="info-value">Dush–Shan: 9:00–18:00<br>Yakshanba: 10:00–15:00</div>
+        </div>
+      </div>
+      <div style="background:var(--teal-pale);border-radius:var(--radius);padding:1rem;border:1px solid rgba(26,122,110,0.2);">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--teal);margin-bottom:0.4rem;">📧 Avtomatik email bildirishnoma</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.6;">Barcha so'rovlar avtomatik ravishda operator va IT mutaxassisga email orqali yuboriladi. 24 soat ichida javob olasiz.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLACE DETAIL MODAL -->
+<div class="modal-backdrop" id="place-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modal-title">Registon majmuasi</h2>
+    <div class="modal-meta" id="modal-meta">📍 Samarqand · Tarixiy obida · ⭐ 4.9</div>
+    <div class="modal-section">
+      <h4>📖 Tavsif</h4>
+      <p id="modal-desc">XV–XVII asrlarda qurilgan, dunyodagi eng go'zal me'moriy majmualardan biri. Uch madrasa — Ulug'bek (1420), Sher-Dor (1636) va Tilla-Kori (1660) dan iborat.</p>
+    </div>
+    <div class="modal-section">
+      <h4>💰 Kirish narxi</h4>
+      <p id="modal-price">🎟 Kattalar: 15,000 so'm | Bolalar (12 yoshgacha): Bepul | Fotosurat: 5,000 so'm</p>
+    </div>
+    <div class="modal-section">
+      <h4>⏰ Ish vaqti</h4>
+      <p id="modal-hours">8:00 – 20:00 (kundalik) | Eng yaxshi vaqt: Erta tong yoki kech kechqurun</p>
+    </div>
+    <div class="modal-section">
+      <h4>🚗 Qanday borish mumkin</h4>
+      <div class="transport-opts" id="modal-transport">
+        <div class="transport-opt"><strong>🚕 Yandex Go</strong><span>~5,000 so'm (markazdan)</span></div>
+        <div class="transport-opt"><strong>🚌 Avtobus</strong><span>3-yo'nalish · 1,200 so'm</span></div>
+        <div class="transport-opt"><strong>🚶 Piyoda</strong><span>Eski shahardan 10 daqiqa</span></div>
+        <div class="transport-opt"><strong>⏱ Masofa</strong><span id="modal-dist">Markazdan 1.2 km</span></div>
+      </div>
+    </div>
+    <div class="modal-section" style="border:none;">
+      <h4>🌤 Ob-havo (bugun)</h4>
+      <p id="modal-weather">☀️ Toshkent: +28°C | Samarqand: +26°C | Buxoro: +32°C — Sayohat uchun qulay!</p>
+    </div>
+    <button class="contact-btn" style="width:100%;margin-top:0.5rem;padding:0.9rem;" onclick="showToast('🗺 Yandex Go da yo\'nalish ochildi!')">🗺 Yandex Go da yo'l ko'rsatish</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const districts = {
+  samarkand:['Samarqand shahri','Urgut tumani','Ishtixon tumani','Kattaqo\'rg\'on tumani','Qo\'shrabot tumani','Oqdaryo tumani','Paxtachi tumani','Pastdarg\'om tumani','Payariq tumani','Bulungur tumani','Jomboy tumani','Narpay tumani','Toyloq tumani'],
+  bukhara:['Buxoro shahri','Gijduvon tumani','Kogon tumani','Qorovulbozor tumani','Romitan tumani','Shofirkon tumani','Olot tumani','Jondor tumani','Qaragul tumani','Vobkent tumani'],
+  tashkent:['Toshkent shahri','Angren','Bekobod','Chirchiq','Ohangaron','Zangiota','Qibray','Toshkent tumani','Yunusobod','Mirzo Ulug\'bek'],
+  fergana:['Farg\'ona shahri','Marg\'ilon','Qo\'qon','Rishton','Beshariق','Qo\'shtepa','Oltiariq','O\'zbekiston tumani'],
+  namangan:['Namangan shahri','Chust tumani','Pop tumani','Kosonsoy tumani','Uychi tumani','Chortoq tumani'],
+  andijan:['Andijon shahri','Asaka','Shahrixon','Xo\'jaobod','Paxtaobod'],
+  kashkadarya:['Qarshi shahri','Shahrisabz','G\'uzor','Koson','Muborak'],
+  surkhandarya:['Termiz shahri','Denov','Sherobod','Jarqo\'rg\'on','Sariosiyo'],
+  navoiy:['Navoiy shahri','Zarafshon','Karmana','Nurota','Konimex'],
+  jizzakh:['Jizzax shahri','Arnasoy','Do\'stlik','Forish','Paxtakor'],
+  syrdarya:['Guliston shahri','Sirdaryo','Yangiyer','Xavos'],
+  khorezm:['Urganch shahri','Xiva','Shovot','Bog\'ot','Hazorasp'],
+  nukus:['Nukus shahri','Xo\'jayli','Qo\'ng\'irot','Muynoq','Taxiatosh'],
+  qashqadaryo:['Qarshi shahri','Shahrisabz','G\'uzor','Yakkabog\'']
+};
+
+function updateDistricts(){
+  var r=document.getElementById('sel-region').value;
+  var d=document.getElementById('sel-district');
+  d.innerHTML='<option value="">🏘️ Tumanni tanlang</option>';
+  if(districts[r]){districts[r].forEach(function(t){var o=document.createElement('option');o.value=t.toLowerCase().replace(/\s/g,'-');o.textContent=t;d.appendChild(o);});}
+}
+
+function doSearch(){
+  var r=document.getElementById('sel-region');
+  var d=document.getElementById('sel-district');
+  if(r.value){
+    showPage('places');
+    showToast('🔍 '+r.options[r.selectedIndex].text+' bo\'yicha qidiruv...');
+  } else { showToast('⚠️ Iltimos, viloyatni tanlang'); }
+}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.nav-link').forEach(function(el){el.classList.remove('active');});
+  document.getElementById('page-'+p).classList.add('active');
+  var nb=document.getElementById('nav-'+p);
+  if(nb)nb.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function gotoRegion(r){
+  showPage('places');
+  showToast('📍 '+r.charAt(0).toUpperCase()+r.slice(1)+' viloyati joylari yuklanmoqda...');
+}
+
+var langOpen=false;
+function toggleLang(){
+  langOpen=!langOpen;
+  document.getElementById('lang-panel').style.display=langOpen?'grid':'none';
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.lang-dropdown')){
+    langOpen=false;
+    document.getElementById('lang-panel').style.display='none';
+  }
+});
+
+var langLabels={uz:'UZ',ru:'RU',en:'EN',zh:'ZH',fr:'FR',es:'ES',de:'DE',ar:'AR',kk:'KK',ky:'KY',tg:'TG',hi:'HI',ja:'JA',ko:'KO',tr:'TR',pt:'PT',it:'IT',pl:'PL',cs:'CS',fa:'FA'};
+var langFlags={uz:'🇺🇿',ru:'🇷🇺',en:'🇬🇧',zh:'🇨🇳',fr:'🇫🇷',es:'🇪🇸',de:'🇩🇪',ar:'🇸🇦',kk:'🇰🇿',ky:'🇰🇬',tg:'🇹🇯',hi:'🇮🇳',ja:'🇯🇵',ko:'🇰🇷',tr:'🇹🇷',pt:'🇧🇷',it:'🇮🇹',pl:'🇵🇱',cs:'🇨🇿',fa:'🇮🇷'};
+function setLang(code,label){
+  document.getElementById('lang-btn').textContent=langFlags[code]+' '+label+' ▾';
+  document.querySelectorAll('.lang-item').forEach(function(el){el.classList.remove('sel');});
+  event.target.classList.add('sel');
+  showToast(langFlags[code]+' '+label+' tili tanlandi');
+  langOpen=false; document.getElementById('lang-panel').style.display='none';
+}
+
+function filterPlaces(cat,btn){
+  document.querySelectorAll('#places-grid .place-card').forEach(function(c){
+    if(cat==='all'||c.dataset.cat.includes(cat)){c.style.display='block';}else{c.style.display='none';}
+  });
+  document.querySelectorAll('.catalog-filters .filter-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+}
+
+function filterGuides(lang,btn){
+  document.querySelectorAll('.guide-card').forEach(function(c){
+    if(lang==='all'||(c.dataset.langs&&c.dataset.langs.includes(lang))){c.style.display='block';}else{c.style.display='none';}
+  });
+  document.querySelectorAll('.guides-filters-bar .filter-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+}
+
+var modalData={
+  'registan':{title:'Registon majmuasi',meta:'📍 Samarqand shahri · 🏛 UNESCO Meros · ⭐ 4.9 (2,841 ta)',desc:'XV–XVII asrlarda qurilgan, dunyodagi eng go\'zal me\'moriy majmualardan biri. Uch madrasa — Ulug\'bek (1420), Sher-Dor (1636) va Tilla-Kori (1660) dan iborat. Har kecha yoritilgan.',price:'🎟 Kattalar: 15,000 so\'m | Bolalar: Bepul | Kechki seans: +5,000',hours:'8:00–20:00 (kechki seans 21:00–23:00 · qo\'shimcha 10,000)',dist:'Eski shahardan 5 daqiqa'},
+  'samarkand-city':{title:'Samarqand shahri',meta:'📍 Samarqand viloyati · Jahon merosi shahri · ⭐ 4.95',desc:'Buyuk Ipak yo\'lining markaziy shahri. Registon, Shoh-i Zinda, Gur-e-Amir maqbarasi, Bibi-Xonim masjidi — hammasi bir shahar ichida. 2,750 yillik tarix.',price:'🎟 Ko\'pgina obidalar: 10,000–20,000 so\'m | Biriktirilgan chipta: 50,000 so\'m',hours:'Shahar 24/7 ochiq | Obidalar: 8:00–20:00',dist:'Toshkentdan: 300 km'},
+  'bukhara-city':{title:'Buxoro shahri',meta:'📍 Buxoro viloyati · UNESCO · ⭐ 4.9',desc:'1,000 yillik medrasa, masjid va karvonsaroylar shahri. Lyabi-Hovuz, Kalon minorasi, Samaniylar maqbarasi, Chor-Minor. O\'rta asrlardagi Sharqning ilm markazi.',price:'🎟 Kompleks chipta: 25,000 so\'m | Ark qal\'asi: 10,000 so\'m',hours:'8:00–18:00 (ba\'zilari 20:00 gacha)',dist:'Samarqanddan: 270 km · Poezdda 2 soat'},
+  'tashkent-city':{title:'Toshkent shahri',meta:'📍 O\'zbekiston poytaxti · ⭐ 4.7',desc:'Markaziy Osiyoning eng zamonaviy shahri. Xo\'ja Ahror masjidi, Qo\'ylik bozori, Hazrati Imom masjidi, Amir Temur xiyoboni, Toshkent Metro (eng chiroqli metro).',price:'🎟 Metro: 1,500 so\'m | Muzeylar: 5,000–15,000 so\'m',hours:'Metro: 6:00–24:00 | Bozorlar: 8:00–19:00',dist:'Samarqanddan: 300 km · Afrosiyob 2 soat'},
+  'khiva-city':{title:'Xiva — Ichan-qal\'a',meta:'📍 Xiva sh., Xorazm · UNESCO · ⭐ 4.95',desc:'Butunlay saqlanib qolgan o\'rta asr shahar — Ichan-qal\'a ichida 400+ tarixiy bino. Islom Xo\'ja minorasi, Juma masjidi, Pahlavon Mahmud maqbarasi.',price:'🎟 Yagona chipta: 20,000 so\'m | Fotosurat: 10,000',hours:'24/7 ochiq (muzeylar 9:00–18:00)',dist:'Urganch aeroportidan: 35 km · 40 daqiqa'},
+  'shahrisabz-city':{title:'Shahrisabz — Amir Temur vatani',meta:'📍 Qashqadaryo viloyati · UNESCO · ⭐ 4.8',desc:'Sohibqiron Amir Temurning tug\'ilib o\'sgan shahri. Oq-saroy yodgorligi, Kok-Gumbaz masjidi, Dorus-Siyodat majmuasi.',price:'🎟 Majmua: 12,000 so\'m | Oq-Saroy: 8,000 so\'m',hours:'9:00–18:00',dist:'Samarqanddan: 80 km · Avtobus bor'},
+  'bukhara-ark':{title:'Buxoro Ark qal\'asi',meta:'📍 Buxoro shahri · Qal\'a · ⭐ 4.8',desc:'V asrdan beri mavjud bo\'lgan shaharning qadimiy qal\'asi. Xon saroyi, zindon, masjid va omborxonalar. Temur bosqinidan keyin qayta qurilgan.',price:'🎟 Kirish: 10,000 so\'m | Muzey: 5,000 so\'m qo\'shimcha',hours:'9:00–18:00 (Seshanba dam olish kuni)',dist:'Lyabi-Hovuzdan: 500 metr'},
+  'chimgan':{title:'Chimgan tog\' resort',meta:'📍 Toshkent viloyati · Tog\' · ⭐ 4.6',desc:'Toshkentdan 80 km. Qish — chang\'i, Yoz — trekking va rafting. Charvaq suv ombori yaqinida. 3 ming metr balandlik. O\'zbekistonning eng mashhur dam olish joyi.',price:'🎟 Kirish: Bepul | Chang\'i: 50,000 so\'m/soat | Kanatlif: 15,000',hours:'Doimo ochiq | Resort: 8:00–22:00',dist:'Toshkent markazidan: 80 km · 1.5 soat'},
+  'fergana-city':{title:'Farg\'ona vodiysi',meta:'📍 Farg\'ona · Andijon · Namangan · ⭐ 4.7',desc:'O\'zbekistonning eng sersuv va hosildor vodiysi. Marg\'ilon atlas fabrikasi, Rishton sopol san\'ati, Quva shaharchasi arxeologiyasi, Sho\'rsuv bozori.',price:'🎟 Fabrika ekskursiya: 8,000 so\'m | Bozorlar: Bepul',hours:'Bozorlar: 7:00–17:00 | Fabrikalar: 9:00–17:00',dist:'Toshkentdan: 420 km · Poezdda 5–6 soat'},
+  'termez-city':{title:'Termiz — Qadimiy Bactria',meta:'📍 Surxondaryo viloyati · Chegaradosh shahar · ⭐ 4.5',desc:'2,500 yillik tarixga ega. Fayoztepa buddaviy ibodatxonasi, Zurmala stupa, Ismoil Samoniy maqbarasi. Amudaryoning quyi qirg\'og\'ida.',price:'🎟 Arxeologiya muzeyи: 12,000 so\'m | Fayoztepa: 8,000 so\'m',hours:'9:00–18:00',dist:'Samarqanddan: 500 km · Samolyot bor'},
+  'amir-timur-cave':{title:'Urgut g\'orlari — Omonqo\'ton',meta:'📍 Urgut tumani, Samarqand · Yashirin joy · ⭐ 4.7',desc:'Omonqo\'ton sharosiga yaqin joylashgan tabiiy g\'orlar tizimi. Mahalliy aholidan boshqa deyarli hech kim bilmaydi. Tog\' va o\'rmon manzarasi. Trekking yo\'li bor.',price:'🎟 Bepul kirish | Gid bilan: 50,000 so\'m/kishi',hours:'Kunduz kunlari | Erta bahorda eng go\'zal',dist:'Urgutdan: 18 km · Yandex Go yoki ot bilan'},
+  'zahokiy-cascade':{title:'Zarafshon tog\' sharsharalari',meta:'📍 Ishtixon tumani, Samarqand · Sharshara · ⭐ 4.5',desc:'Zarafshon daryosining yuqori qismida joylashgan kaskadli sharsharalar. Aprel-Iyun oylarida eng baland suvli payt. Fotograflar va tabiatsevarlar uchun ideal.',price:'🎟 Bepul | Transport: Yandex Go ~30,000 so\'m',hours:'Kunduzi | Bahor-Yoz eng yaxshi',dist:'Samarqand markazidan: 45 km'},
+  'osh-bazaar':{title:'Samarqand Plovxonasi',meta:'📍 Samarqand eski shahri · Milliy taom · ⭐ 4.9',desc:'O\'zbekistonning eng mashhur palov joyi. 7:00 da ochiladi, 14:00 da tamom bo\'ladi. Katta qozonlarda pishirilgan haqiqiy Samarqand palovi. Kundalik 500+ kishi ovqatlanadi.',price:'💰 Palov: 25,000–40,000 so\'m (ulkan porsiya)',hours:'7:00–14:00 | Seshanba-Yakshanba',dist:'Registondan: 1 km · Piyoda yetish mumkin'},
+  'samarkand-hotel':{title:'Registon Boutique Hotel',meta:'📍 Registondan 300 metr · 4 yulduz · ⭐ 4.8',desc:'Registonga eng yaqin autentik mehmonxona. Eski shahar me\'morchiligi uslubida qurilgan. 35 xona. Milliy nonushta kiritilgan. Bepul Wi-Fi va parking.',price:'💰 Standart: 250,000 so\'m/kecha | Lyuks: 450,000 so\'m',hours:'Check-in: 14:00 | Check-out: 12:00',dist:'Registondan: 300 metr · Piyoda 5 daqiqa'},
+  'khiva-ichan':{title:'Xiva Ichan-qal\'a',meta:'📍 Xiva sh., Xorazm · UNESCO Meros · ⭐ 4.95',desc:'Butunlay saqlanib qolgan o\'rta asr shahri. 400+ tarixiy ob\'yekt. Islom Xo\'ja minorasi (57 metr), Juma masjidi (212 ustun), Pahlavon Mahmud maqbarasi. Kechasi ham ajoyib.',price:'🎟 Yagona chipta: 20,000 so\'m | Barcha muzeylar: 50,000 so\'m',hours:'24/7 kirish mumkin | Muzeylar: 9:00–18:00',dist:'Urganch aeroportidan: 35 km'}
+};
+
+function openPlaceModal(id){
+  var d=modalData[id]||{title:'Joy ma\'lumotlari',meta:'Smart Tourist Guide',desc:'Bu joy haqida batafsil ma\'lumot yaqinda qo\'shiladi.',price:'Ma\'lumot yuklanmoqda...',hours:'Ma\'lumot yuklanmoqda...',dist:'Yandex Go orqali yo\'l ko\'rsatiladi'};
+  document.getElementById('modal-title').textContent=d.title;
+  document.getElementById('modal-meta').textContent=d.meta;
+  document.getElementById('modal-desc').textContent=d.desc;
+  document.getElementById('modal-price').textContent=d.price;
+  document.getElementById('modal-hours').textContent=d.hours;
+  document.getElementById('modal-dist').textContent=d.dist;
+  document.getElementById('place-modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('place-modal').classList.remove('open'); }
+document.getElementById('place-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+function contactGuide(name,phone){
+  showToast('📱 '+name+' bilan bog\'lanish: '+phone);
+}
+
+function updateCalc(){
+  var days=parseInt(document.getElementById('days-slider').value);
+  var pax=parseInt(document.getElementById('pax-slider').value);
+  document.getElementById('days-val').textContent=days+' kun';
+  document.getElementById('pax-val').textContent=pax+' kishi';
+  var hotel=parseInt(document.getElementById('c-hotel').value)*days*pax;
+  var transport=parseInt(document.getElementById('c-transport').value)*days;
+  var guide=parseInt(document.getElementById('c-guide').value)*days;
+  var entry=parseInt(document.getElementById('c-entry').value)*days*pax;
+  var food=parseInt(document.getElementById('c-food').value)*days*pax;
+  var total=hotel+transport+guide+entry+food;
+  document.getElementById('total-sum').textContent=total.toLocaleString()+' so\'m';
+  document.getElementById('total-usd').textContent='≈ $'+Math.round(total/11200)+' USD';
+  document.getElementById('r-hotel').textContent=hotel.toLocaleString();
+  document.getElementById('r-transport').textContent=(transport+guide).toLocaleString();
+  document.getElementById('r-other').textContent=(entry+food).toLocaleString();
+}
+
+function submitForm(){
+  var name=document.getElementById('f-name').value;
+  var email=document.getElementById('f-email').value;
+  var msg=document.getElementById('f-message').value;
+  if(!name||!email){showToast('⚠️ Iltimos, ism va emailni to\'ldiring');return;}
+  showToast('✅ So\'rovingiz yuborildi! 24 soat ichida javob olasiz.');
+}
+
+var toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  toastTimer=setTimeout(function(){t.classList.remove('show');},3200);
+}
+
+// Init calc
+updateCalc();
+</script>
+</body>
+</html>
